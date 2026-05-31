@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chain-of-Thought & the Rhythm of Reasoning — MokshPath</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--red:#D9534F;--red-light:#FBEAEA;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 12% 18%,rgba(232,122,46,0.07),transparent 42%),radial-gradient(circle at 88% 82%,rgba(76,175,80,0.06),transparent 45%);pointer-events:none;z-index:0}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2rem;background:rgba(243,237,231,0.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.lesson-kicker{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+.lesson-kicker .pip{width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px var(--orange-glow);animation:pulse 2s infinite}
+.brand{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+.brand-text{display:flex;flex-direction:column;line-height:1.15;text-align:right}
+.brand-name{font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--navy)}.brand-name span{color:var(--orange)}
+.brand-tag{font-size:.6rem;color:var(--text-muted);font-weight:600;letter-spacing:.02em}
+.brand-logo{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(232,122,46,0.22));animation:float 3.4s ease-in-out infinite}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:2rem 1.5rem 3rem}
+.lesson-head{text-align:center;margin-bottom:1.4rem}
+.lesson-title{font-family:'DM Serif Display',serif;font-size:clamp(1.9rem,4.2vw,2.9rem);line-height:1.12;color:var(--navy)}
+.lesson-title em{font-style:normal;color:var(--orange)}
+.lesson-intro{font-size:.95rem;color:var(--text-secondary);max-width:580px;margin:.7rem auto 0;line-height:1.6}
+.rail{display:flex;align-items:center;gap:.4rem;max-width:560px;margin:1.6rem auto .4rem;padding:0 .3rem}
+.rail-seg{flex:1;height:5px;border-radius:5px;background:var(--border);overflow:hidden;cursor:pointer}
+.rail-seg span{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--orange),var(--orange-light));transition:width .35s ease}
+.rail-seg.done span,.rail-seg.active span{width:100%}
+.rail-count{text-align:center;font-size:.72rem;font-weight:600;color:var(--text-muted);letter-spacing:.04em;margin-bottom:1.2rem}
+.stage{position:relative;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);overflow:hidden;min-height:540px}
+.stage::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--orange),var(--orange-light),var(--green));z-index:3}
+.scene{display:none;padding:2.4rem 2rem 2rem;min-height:540px;flex-direction:column}
+.scene.active{display:flex;animation:sceneIn .5s ease}
+.scene-step{display:inline-flex;align-items:center;gap:.5rem;align-self:center;font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);background:var(--orange-glow);padding:.35rem .85rem;border-radius:50px;margin-bottom:.5rem}
+.scene-h{font-family:'DM Serif Display',serif;font-size:clamp(1.3rem,2.8vw,1.85rem);color:var(--navy);text-align:center;line-height:1.2;margin-bottom:.3rem}
+.scene-canvas{flex:1;display:flex;align-items:center;justify-content:center;padding:1rem 0;min-height:300px}
+.scene-cap{text-align:center;font-size:.92rem;color:var(--text-secondary);line-height:1.65;max-width:640px;margin:0 auto;min-height:3.1em}
+.scene-cap b{color:var(--navy);font-weight:700}.scene-cap .hl{color:var(--orange);font-weight:700}
+.defbox{margin:.9rem auto 0;max-width:640px;background:var(--bg-light);border:1px solid var(--border);border-left:3px solid var(--orange);border-radius:var(--radius-sm);padding:.8rem 1rem;text-align:left}
+.defbox .dl{font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin-bottom:.2rem}
+.defbox p{font-size:.82rem;color:var(--text-secondary);line-height:1.55}.defbox p b{color:var(--navy)}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1.3rem}
+.btn{display:inline-flex;align-items:center;gap:.45rem;padding:.7rem 1.5rem;border-radius:10px;font-size:.86rem;font-weight:700;font-family:inherit;border:none;cursor:pointer;transition:all .2s}
+.btn svg{width:15px;height:15px}
+.btn-prev{background:transparent;border:1.5px solid var(--border);color:var(--text-secondary)}
+.btn-prev:hover:not(:disabled){border-color:var(--orange);color:var(--orange)}.btn-prev:disabled{opacity:.35;cursor:not-allowed}
+.btn-next{background:var(--orange);color:#fff;box-shadow:0 4px 14px rgba(232,122,46,0.28)}.btn-next:hover{background:var(--orange-dark);transform:translateY(-1px)}
+.btn-play{background:var(--navy-dark);color:#fff;padding:.7rem 1.1rem}.btn-play:hover{background:var(--navy)}.btn-play.playing{background:var(--green)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes sceneIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{opacity:0;transform:scale(.6) translateY(8px)}60%{transform:scale(1.06)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:translateX(0)}}
+@keyframes flip{0%{transform:rotateX(0)}45%{transform:rotateX(90deg)}55%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(76,175,80,0)}50%{box-shadow:0 0 0 7px rgba(76,175,80,0.18)}}
+@keyframes tick{0%{stroke-dashoffset:var(--len)}100%{stroke-dashoffset:0}}
+.scene .anim{opacity:0}
+.scene.play .anim{animation:popIn .5s ease forwards}
+.scene.play .s1{animation-delay:.05s}.scene.play .s2{animation-delay:.22s}.scene.play .s3{animation-delay:.4s}
+.scene.play .s4{animation-delay:.58s}.scene.play .s5{animation-delay:.76s}.scene.play .s6{animation-delay:.94s}
+.scene.play .s7{animation-delay:1.12s}.scene.play .s8{animation-delay:1.3s}
+.footnote{text-align:center;font-size:.74rem;color:var(--text-muted);margin-top:1.5rem;line-height:1.6}
+.step-line{display:flex;align-items:flex-start;gap:.7rem;margin:.4rem 0;text-align:left}
+.step-dot{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.step-txt{font-size:.85rem;color:var(--navy);line-height:1.4;padding-top:.18rem}
+.step-txt b{color:var(--orange-dark)}
+.usecard{display:flex;align-items:center;gap:.65rem;background:var(--bg-light);border:1px solid var(--border);border-radius:11px;padding:.7rem .9rem;text-align:left}
+.usecard .ic{font-size:1.3rem;flex-shrink:0}.usecard .tx{font-size:.8rem;color:var(--navy);font-weight:600;line-height:1.35}
+@media(max-width:640px){.topbar{padding:.7rem 1rem}.brand-tag{display:none}.brand-logo{width:38px;height:38px}.scene{padding:1.8rem 1.1rem}.btn{padding:.65rem 1rem;font-size:.8rem}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="lesson-kicker"><span class="pip"></span> Prompt Craft · Lesson 5</span>
+  <a class="brand" href="https://mokshpath.org/">
+    <div class="brand-text"><span class="brand-name">Moksh<span>Path</span></span><span class="brand-tag">Guided Path to True Learning</span></div>
+    <img class="brand-logo" src="hero.svg" alt="MokshPath mascot">
+  </a>
+</div>
+<div class="wrap">
+  <div class="lesson-head">
+    <h1 class="lesson-title">Chain-of-Thought & the <em>Rhythm of Reasoning</em></h1>
+    <p class="lesson-intro">One short phrase can flip a wrong answer into a right one. Watch why "thinking out loud" makes AI so much better at hard, multi-step problems.</p>
+  </div>
+  <div class="rail" id="rail"></div>
+  <div class="rail-count" id="railCount">Step 1 of 7</div>
+  <div class="stage" id="stage">
+
+    <!-- SCENE 1 -->
+    <section class="scene" data-step="1">
+      <span class="scene-step">The discovery</span>
+      <h2 class="scene-h">Five magic words</h2>
+      <div class="scene-canvas">
+        <div style="text-align:center">
+          <div class="anim s1" style="display:inline-block;background:var(--orange);color:#fff;font-weight:700;font-size:1.05rem;border-radius:14px;border-bottom-right-radius:4px;padding:.7rem 1.2rem">"Let us think step by step."</div>
+          <div class="anim s4" style="margin-top:1.4rem;font-size:.9rem;color:var(--text-secondary);max-width:420px;margin-left:auto;margin-right:auto;line-height:1.6">Add this before a hard question and the model often goes from <b style="color:var(--red)">wrong</b> → <b style="color:var(--green)">right</b>.</div>
+        </div>
+      </div>
+      <p class="scene-cap">A surprising early finding: models do <span class="hl">far better</span> at multi-step problems when you simply ask them to reason out loud first.</p>
+    </section>
+
+    <!-- SCENE 2 -->
+    <section class="scene" data-step="2">
+      <span class="scene-step">See the difference</span>
+      <h2 class="scene-h">Rushing to the answer vs. reasoning to it</h2>
+      <div class="scene-canvas">
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;max-width:640px">
+          <div class="anim s1" style="flex:1;min-width:220px;background:var(--red-light);border:1px solid #f0cfce;border-radius:12px;padding:1.1rem;text-align:left">
+            <div style="font-weight:800;color:var(--red);font-size:.82rem;margin-bottom:.5rem">⚡ Answer first</div>
+            <div style="font-size:.8rem;color:#9a3a37;line-height:1.5">Q: A shop sells pens at 3 for ₹45. How much for 7?<br><br><b>"₹90."</b> ❌</div>
+          </div>
+          <div class="anim s3" style="flex:1;min-width:220px;background:var(--green-light);border:1px solid #c8e6c9;border-radius:12px;padding:1.1rem;text-align:left">
+            <div style="font-weight:800;color:#2E7D32;font-size:.82rem;margin-bottom:.5rem">🪜 Step by step</div>
+            <div style="font-size:.8rem;color:#3a6b3c;line-height:1.5">1 pen = ₹15 · 7 pens = 7 × 15<br><br><b>"₹105."</b> ✅</div>
+          </div>
+        </div>
+      </div>
+      <p class="scene-cap">Skipping the working invites a confident slip. Laying out the steps gives the model <b>room to get it right.</b></p>
+    </section>
+
+    <!-- SCENE 3 -->
+    <section class="scene" data-step="3">
+      <span class="scene-step">What it looks like</span>
+      <h2 class="scene-h">The model shows its working</h2>
+      <div class="scene-canvas">
+        <div style="width:100%;max-width:380px">
+          <div class="step-line"><div class="step-dot anim s1">1</div><div class="step-txt anim s1">Break the problem into <b>smaller parts</b></div></div>
+          <div class="step-line"><div class="step-dot anim s2">2</div><div class="step-txt anim s2">Solve each part <b>in order</b></div></div>
+          <div class="step-line"><div class="step-dot anim s3">3</div><div class="step-txt anim s3">Carry each result <b>forward</b></div></div>
+          <div class="step-line"><div class="step-dot anim s4" style="background:var(--green)">✓</div><div class="step-txt anim s4">Then state the <b>final answer</b></div></div>
+        </div>
+      </div>
+      <p class="scene-cap">That visible chain of small moves is the <span class="hl">chain of thought</span> — the rhythm of one careful step leading into the next.</p>
+    </section>
+
+    <!-- SCENE 4 -->
+    <section class="scene" data-step="4">
+      <span class="scene-step">A hidden bonus</span>
+      <h2 class="scene-h">You can see exactly where it slipped</h2>
+      <div class="scene-canvas">
+        <div style="width:100%;max-width:380px">
+          <div class="step-line"><div class="step-dot anim s1" style="background:var(--green)">✓</div><div class="step-txt anim s1">Step 1 — correct</div></div>
+          <div class="step-line"><div class="step-dot anim s2" style="background:var(--red);animation:glowPulse 1.8s ease-in-out infinite 1s">✗</div><div class="step-txt anim s2" style="color:var(--red)"><b style="color:var(--red)">Step 2 — went wrong here</b></div></div>
+          <div class="step-line"><div class="step-dot anim s3" style="background:var(--text-muted)">3</div><div class="step-txt anim s3" style="color:var(--text-muted)">Step 3 — built on the error</div></div>
+        </div>
+      </div>
+      <p class="scene-cap">Because the reasoning is on the page, a wrong answer becomes <b>debuggable</b>. You catch the faulty step instead of guessing.</p>
+    </section>
+
+    <!-- SCENE 5 -->
+    <section class="scene" data-step="5">
+      <span class="scene-step">Where it matters most</span>
+      <h2 class="scene-h">Tasks made of sequential decisions</h2>
+      <div class="scene-canvas">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem;max-width:580px;width:100%">
+          <div class="usecard anim s1"><span class="ic">🩺</span><span class="tx">Spotting several items in a clinical note</span></div>
+          <div class="usecard anim s2"><span class="ic">🗂️</span><span class="tx">Classifying a long, rambling complaint</span></div>
+          <div class="usecard anim s3"><span class="ic">📜</span><span class="tx">Summarising a chain of events in order</span></div>
+          <div class="usecard anim s4"><span class="ic">✍️</span><span class="tx">Rephrasing a paragraph while keeping every instruction</span></div>
+        </div>
+      </div>
+      <p class="scene-cap">Anywhere the answer depends on <b>several decisions in a row</b>, chain-of-thought pays off the most — and this week's assignment is exactly that kind of task.</p>
+    </section>
+
+    <!-- SCENE 6 -->
+    <section class="scene" data-step="6">
+      <span class="scene-step">Good to know</span>
+      <h2 class="scene-h">The best models now do it on their own</h2>
+      <div class="scene-canvas">
+        <div style="text-align:center">
+          <div class="anim s1" style="font-size:2.6rem">🧠💭</div>
+          <div class="anim s3" style="margin-top:.8rem;display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap">
+            <span style="background:var(--bg-light);border:1px solid var(--border);border-radius:50px;padding:.4rem .9rem;font-size:.78rem;font-weight:600;color:var(--navy)">reasons internally</span>
+            <span style="background:var(--bg-light);border:1px solid var(--border);border-radius:50px;padding:.4rem .9rem;font-size:.78rem;font-weight:600;color:var(--navy)">even when unasked</span>
+          </div>
+        </div>
+      </div>
+      <p class="scene-cap">The technique is so well established that strong models reason step by step <span class="hl">implicitly</span> — but knowing how to ask for it explicitly keeps you in control.</p>
+    </section>
+
+    <!-- SCENE 7 -->
+    <section class="scene" data-step="7">
+      <span class="scene-step">Take it with you</span>
+      <h2 class="scene-h">Slow the model down to speed yourself up</h2>
+      <div class="scene-canvas">
+        <div style="text-align:center;max-width:520px">
+          <div class="anim s1" style="font-size:1.12rem;font-weight:700;color:var(--navy);line-height:1.6;background:var(--bg-light);border-radius:14px;padding:1.4rem 1.6rem;border:1px solid var(--border)">
+            For hard, multi-step work, ask the model to <b style="color:var(--orange)">think step by step</b> — then read the steps, not just the answer.
+          </div>
+        </div>
+      </div>
+      <p class="scene-cap">The reasoning trail is your map: it makes good answers more likely and bad ones easy to spot.</p>
+      <div class="defbox">
+        <div class="dl">Definition · Chain-of-thought prompting</div>
+        <p>A prompt that asks the model to <b>reason through a problem step by step before its final answer.</b> The visible intermediate reasoning is itself useful — it shows you where the model went wrong if the answer is off.</p>
+      </div>
+    </section>
+
+  </div>
+  <div class="controls">
+    <button class="btn btn-prev" id="prevBtn" disabled><svg viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+    <button class="btn btn-play" id="playBtn"><svg viewBox="0 0 16 16" fill="none"><polygon points="4,3 13,8 4,13" fill="currentColor"/></svg> Auto-play</button>
+    <button class="btn btn-next" id="nextBtn">Next <svg viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</div>
+<script>
+const scenes=[...document.querySelectorAll('.scene')],total=scenes.length;
+let i=0,playing=false,timer=null;
+const rail=document.getElementById('rail'),railCount=document.getElementById('railCount');
+const prevBtn=document.getElementById('prevBtn'),nextBtn=document.getElementById('nextBtn'),playBtn=document.getElementById('playBtn');
+scenes.forEach((_,idx)=>{const seg=document.createElement('div');seg.className='rail-seg';seg.innerHTML='<span></span>';seg.onclick=()=>{stop();show(idx)};rail.appendChild(seg);});
+const segs=[...rail.children];
+function show(n){
+  i=Math.max(0,Math.min(total-1,n));
+  scenes.forEach((s,idx)=>{s.classList.toggle('active',idx===i);if(idx===i){s.classList.remove('play');void s.offsetWidth;s.classList.add('play');}});
+  segs.forEach((s,idx)=>{s.classList.toggle('done',idx<i);s.classList.toggle('active',idx===i);});
+  railCount.textContent=`Step ${i+1} of ${total}`;prevBtn.disabled=i===0;
+  nextBtn.innerHTML=i===total-1?'Restart <svg viewBox="0 0 16 16" fill="none"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2v3h-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>':'Next <svg viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function next(){i===total-1?show(0):show(i+1);}
+function stop(){playing=false;clearInterval(timer);playBtn.classList.remove('playing');playBtn.innerHTML='<svg viewBox="0 0 16 16" fill="none"><polygon points="4,3 13,8 4,13" fill="currentColor"/></svg> Auto-play';}
+function play(){playing=true;playBtn.classList.add('playing');playBtn.innerHTML='<svg viewBox="0 0 16 16" fill="none"><rect x="4" y="3" width="3" height="10" fill="currentColor"/><rect x="9" y="3" width="3" height="10" fill="currentColor"/></svg> Pause';timer=setInterval(()=>{i===total-1?stop():show(i+1);},4600);}
+prevBtn.onclick=()=>{stop();show(i-1)};nextBtn.onclick=()=>{stop();next()};playBtn.onclick=()=>{playing?stop():play()};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stop();next()}if(e.key==='ArrowLeft'){stop();show(i-1)}});
+show(0);
+</script>
+</body>
+</html>
